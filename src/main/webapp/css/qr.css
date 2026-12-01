@@ -1,0 +1,39 @@
+/* Estilos del módulo de pagos QR. Los comunes están en estilos.css. */
+.qr-pagina {
+    max-width: 640px;
+    margin: 0 auto 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.qr-pagina h1, .qr-pagina h2 { margin: 0; color: var(--primario); }
+.qr-pagina h2 { font-size: 1.15rem; }
+.lector {
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto;
+}
+.lector:empty { display: none; }
+.ayuda { margin: 0; color: var(--suave); font-size: .9rem; }
+.boton.secundario { background: #fff; color: var(--primario); border: 1px solid var(--primario); }
+.boton.secundario:hover { background: var(--fondo); }
+.boton:disabled { opacity: .6; cursor: default; }
+.enlace { color: var(--primario); align-self: center; }
+.comercio {
+    background: var(--fondo);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    padding: 14px;
+}
+.etiqueta { margin: 0; color: var(--suave); font-size: .9rem; }
+.nombre-comercio { margin: 4px 0; font-size: 1.3rem; font-weight: 700; }
+.comprobante { display: grid; grid-template-columns: max-content 1fr; gap: 10px 16px; margin: 0; }
+.comprobante dt { font-weight: 600; color: var(--suave); }
+.comprobante dd { margin: 0; }
+.comprobante dd.monto { font-size: 1.15rem; font-weight: 700; }
+.tabla-scroll { overflow-x: auto; }
+.qr-imagen { display: block; max-width: 160px; height: auto; }
+@media (max-width: 480px) {
+    .comprobante { grid-template-columns: 1fr; }
+    .comprobante dt { margin-top: 8px; }
+}
