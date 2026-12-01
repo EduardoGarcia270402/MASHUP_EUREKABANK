@@ -65,11 +65,21 @@ public final class JpaUtil {
         }
 
         Map<String, String> props = new HashMap<>();
-        props.put("hibernate.connection.url", url);
+        props.put("hibernate.connection.url", sinCertificadoDeCliente(url));
         props.put("hibernate.connection.username", user);
         props.put("hibernate.connection.password", password);
         props.put("hibernate.show_sql", archivo.getProperty("db.showSql", "false"));
         return props;
+    }
+
+    // Payara fija su propio keystore para toda la JVM (javax.net.ssl.keyStore). Sin esta opcion el
+    // driver se lo presenta a RDS como certificado de cliente y RDS corta el TLS con "unknown_ca".
+    // Tiene que ir en la URL: como propiedad de Hibernate no llega al driver.
+    private static String sinCertificadoDeCliente(String url) {
+        if (url.contains("fallbackToSystemKeyStore")) {
+            return url;
+        }
+        return url + (url.contains("?") ? "&" : "?") + "fallbackToSystemKeyStore=false";
     }
 
     private static String valor(String variableEntorno, Properties archivo, String clave) {

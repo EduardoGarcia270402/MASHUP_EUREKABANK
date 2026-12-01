@@ -63,14 +63,18 @@ Las tres partes están integradas en `main`:
 
 **Revisado en el navegador:** panel, mapa con rutas de OSRM y pantalla de pago QR.
 
+**Verificado contra AWS RDS (2026-12-01):** `/salud` en OK, login de `jperez`, saldos y 5 agencias activas. Solo lecturas; las pruebas que cambian saldos se corrieron en una base local.
+
 **No probado todavía:**
 - API05 / INT03 (Frankfurter caída): el código lo maneja, pero no se simuló la caída.
 - La cámara desde un celular por HTTPS (puerto 8181).
 - Payara 6.
+- Si Maven falla en `clean` por un archivo bloqueado de `target`, cierra NetBeans o cualquier Payara que use el proyecto y repite. Compilar sin `clean` deja clases viejas en el WAR.
 
 ## Decisiones técnicas que difieren del enunciado
 
 - **`hibernate.cfg.xml` en lugar de `META-INF/persistence.xml`.** Payara procesa por su cuenta cualquier `persistence.xml` al desplegar y, con Hibernate dentro del WAR, el despliegue falla (`ClassCircularityError ... CorePrefixFilter`). Con `hibernate.cfg.xml`, Payara no interviene. El código sigue usando solo la API JPA (`EntityManager`, JPQL, `LockModeType`), porque en Hibernate 6 `SessionFactory` es un `EntityManagerFactory`.
 - **`VARCHAR` en lugar de `CHAR(n)` y `ENUM`** en el SQL. Con `hbm2ddl.auto=validate`, Hibernate rechaza esas columnas cuando la entidad usa `String`.
+- **`fallbackToSystemKeyStore=false` en la URL de la base** (lo agrega `JpaUtil` solo). Payara fija su propio keystore para toda la JVM y, sin esta opción, el driver de MySQL se lo presenta a AWS RDS como certificado de cliente; RDS responde `unknown_ca` y `/salud` da `ERROR`. Con MySQL local no se nota. Verificado contra RDS el 2026-12-01.
 - **Credenciales fuera del código** (`db.properties` ignorado por git), como recomienda el propio enunciado.
 - **Datos de prueba unificados.** El enunciado usa saldos distintos en cada parte (2 500 y 500); aquí hay un solo juego de datos para los tres módulos.
