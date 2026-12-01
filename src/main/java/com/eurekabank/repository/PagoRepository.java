@@ -22,6 +22,20 @@ public class PagoRepository {
         }
     }
 
+    public List<Pago> listarRecientes(int maximo) {
+        EntityManager em = JpaUtil.getEntityManager();
+        try {
+            return em.createQuery(
+                    "SELECT p FROM Pago p JOIN FETCH p.cliente JOIN FETCH p.establecimiento "
+                        + "ORDER BY p.fechaCreacion DESC, p.idPago DESC",
+                    Pago.class)
+                .setMaxResults(maximo)
+                .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
     public Optional<Pago> buscarPorReferencia(String referencia) {
         EntityManager em = JpaUtil.getEntityManager();
         try {

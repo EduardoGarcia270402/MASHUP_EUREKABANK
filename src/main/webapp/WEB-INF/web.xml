@@ -6,6 +6,17 @@
 
     <display-name>EurekaBankMashup</display-name>
 
+    <!-- Sin esto Payara lee los formularios POST como ISO-8859-1 y las tildes se guardan mal. -->
+    <request-character-encoding>UTF-8</request-character-encoding>
+
+    <!-- Los fragmentos incluidos (footer.jsp) se leen como ISO-8859-1 si no se declara esto. -->
+    <jsp-config>
+        <jsp-property-group>
+            <url-pattern>*.jsp</url-pattern>
+            <page-encoding>UTF-8</page-encoding>
+        </jsp-property-group>
+    </jsp-config>
+
     <session-config>
         <session-timeout>15</session-timeout>
         <cookie-config>

@@ -153,6 +153,82 @@ public class PagoService {
         }
     }
 
+    // RF21: revierte un pago COMPLETADO. Mismo orden de bloqueo que el pago para no interbloquear
+    // con pagos concurrentes. Los tipos caben en movimientos.tipo VARCHAR(20).
+    public Pago anularPago(String referencia) {
+        if (referencia == null || referencia.isBlank()) {
+            throw new PagoException("Indique el pago a anular.");
+        }
+        EntityManager em = JpaUtil.getEntityManager();
+        EntityTransaction tx = em.getTransaction();
+        try {
+            tx.begin();
+
+            List<Pago> encontrados = em.createQuery(
+                    "SELECT p FROM Pago p WHERE p.referencia = :referencia", Pago.class)
+                .setParameter("referencia", referencia.trim())
+                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
+                .getResultList();
+            if (encontrados.isEmpty()) {
+                throw new PagoException("El pago indicado no existe.");
+            }
+            Pago pago = encontrados.get(0);
+            if (!"COMPLETADO".equals(pago.getEstado())) {
+                throw new PagoException("Solo se puede anular un pago completado.");
+            }
+
+            Long idCliente = pago.getCuentaOrigen().getIdCuenta();
+            Long idComercio = pago.getEstablecimiento().getCuentaReceptora().getIdCuenta();
+            Cuenta primera = em.find(Cuenta.class, Math.min(idCliente, idComercio), LockModeType.PESSIMISTIC_WRITE);
+            Cuenta segunda = em.find(Cuenta.class, Math.max(idCliente, idComercio), LockModeType.PESSIMISTIC_WRITE);
+            Cuenta cuentaCliente = idCliente.equals(primera.getIdCuenta()) ? primera : segunda;
+            Cuenta cuentaComercio = cuentaCliente == primera ? segunda : primera;
+
+            BigDecimal importe = pago.getImporte();
+            if (cuentaComercio.getSaldo().compareTo(importe) < 0) {
+                throw new PagoException("El comercio no tiene saldo suficiente para revertir el pago.");
+            }
+
+            BigDecimal saldoComercio = cuentaComercio.getSaldo().subtract(importe).setScale(2, RoundingMode.HALF_EVEN);
+            BigDecimal saldoCliente = cuentaCliente.getSaldo().add(importe).setScale(2, RoundingMode.HALF_EVEN);
+            cuentaComercio.setSaldo(saldoComercio);
+            cuentaCliente.setSaldo(saldoCliente);
+
+            Movimiento salida = new Movimiento();
+            salida.setCuenta(cuentaComercio);
+            salida.setTipo("REVERSO_QR_SALIDA");
+            salida.setValor(importe);
+            salida.setSaldoResultante(saldoComercio);
+            salida.setDescripcion("Reverso del pago QR " + pago.getReferencia());
+
+            Movimiento entrada = new Movimiento();
+            entrada.setCuenta(cuentaCliente);
+            entrada.setTipo("REVERSO_QR_ENTRADA");
+            entrada.setValor(importe);
+            entrada.setSaldoResultante(saldoCliente);
+            entrada.setDescripcion("Devolución del pago QR " + pago.getReferencia());
+
+            pago.setEstado("ANULADO");
+            em.persist(salida);
+            em.persist(entrada);
+            tx.commit();
+            return pago;
+        } catch (PagoException e) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            throw e;
+        } catch (RuntimeException e) {
+            if (tx.isActive()) {
+                tx.rollback();
+            }
+            LOG.log(Level.SEVERE, "Error al anular el pago QR " + referencia, e);
+            throw new PagoException("No se pudo anular el pago. Intente de nuevo.", e);
+        } finally {
+            em.close();
+        }
+    }
+
     private static BigDecimal validarImporte(BigDecimal importe) {
         if (importe == null || importe.signum() <= 0) {
             throw new PagoException("El importe debe ser mayor que cero.");

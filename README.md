@@ -42,7 +42,31 @@ Comercios: Supermercado Los Andes (activo, cuenta `99000012345`, USD 1 000) y Fa
 - Plantilla común: `WEB-INF/views/fragmentos/header.jsp`, `footer.jsp` y `css/estilos.css`.
 - `/salud`: prueba de conexión con MySQL.
 
-Verificado el 2026-12-01: compila con Maven, despliega en Payara 7 (JDK 25) y Hibernate valida las 8 tablas contra MySQL 8.4. Probados `/salud`, el login (clave correcta, clave incorrecta, sin CSRF), la redirección sin sesión, el 403 de `/admin` para un cliente y el logout.
+## Estado del proyecto (integración del 2026-12-01)
+
+Las tres partes están integradas en `main`:
+
+- **Parte 1, banca (A):** cuentas, saldos, depósitos, retiros, movimientos y resumen en el panel.
+- **Parte 1, conversión (C):** Frankfurter con timeout, un reintento y caché de una hora; aviso si la API no responde.
+- **Parte 2, pagos QR (B):** alta de comercios con su QR, escaneo, pago transaccional con idempotencia, comprobante, historial y anulación (RF21) en `/admin/pagos`.
+- **Parte 3, agencias (C):** API JSON `/api/agencias`, mapa con Leaflet y OpenStreetMap, geolocalización, rutas alternativas con OSRM y administración de agencias.
+
+**Pruebas ejecutadas** contra Payara 7 (JDK 25) y MySQL 8.4 cargado con los scripts de `database/`: 59 de 59 pasan.
+
+- **Banca:** CP01–CP08, más el 403 a una cuenta ajena y a un POST sin CSRF.
+- **Conversión:** API01–API04, API06 e INT04, contra Frankfurter real.
+- **Agencias:** API con 5 activas y sin la inactiva, 401 sin sesión, 403 para un cliente en `/admin/agencias`, alta desde el admin.
+- **Pagos QR:**
+  - QR01–QR16, con QR14 forzando un fallo real en el crédito mediante un trigger.
+  - La prueba integral (2 700,00 → 2 654,50 y 1 000,00 → 1 045,50, un pago y dos movimientos).
+  - La anulación (RF21) y el alta de un comercio con tildes.
+
+**Revisado en el navegador:** panel, mapa con rutas de OSRM y pantalla de pago QR.
+
+**No probado todavía:**
+- API05 / INT03 (Frankfurter caída): el código lo maneja, pero no se simuló la caída.
+- La cámara desde un celular por HTTPS (puerto 8181).
+- Payara 6.
 
 ## Decisiones técnicas que difieren del enunciado
 

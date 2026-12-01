@@ -26,6 +26,7 @@
             <a href="${pageContext.request.contextPath}/agencias">Agencias</a>
             <c:if test="${sessionScope.rol == 'ADMIN'}">
                 <a href="${pageContext.request.contextPath}/admin/establecimientos">Comercios</a>
+                <a href="${pageContext.request.contextPath}/admin/pagos">Pagos QR</a>
                 <a href="${pageContext.request.contextPath}/admin/agencias">Admin agencias</a>
             </c:if>
         </nav>

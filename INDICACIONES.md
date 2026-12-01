@@ -276,7 +276,7 @@ controller/PagoQRServlet.java                    @WebServlet("/pago/qr")
 controller/ConfirmarPagoServlet.java             @WebServlet("/pago/confirmar")
 controller/ComprobanteServlet.java               @WebServlet("/pago/comprobante")
 controller/HistorialPagosServlet.java            @WebServlet("/pagos/historial")
-controller/AnularPagoServlet.java                @WebServlet("/admin/pagos/anular")
+controller/AdminPagosServlet.java                @WebServlet("/admin/pagos")
 WEB-INF/views/qr/pago-qr.jsp
 WEB-INF/views/qr/confirmar-pago.jsp
 WEB-INF/views/qr/comprobante.jsp
@@ -328,9 +328,9 @@ El enunciado tiene dos servlets casi iguales, `/pago/qr` y `/pago-qr` (`MostrarP
 
 **8. `GET /pagos/historial`:** RF20. Pagos del cliente en sesión, del más reciente al más antiguo, con enlace al comprobante.
 
-**9. Anulación** (`POST /admin/pagos/anular`, solo ADMIN): RF21.
+**9. Anulación** (`/admin/pagos`, solo ADMIN): RF21. GET lista los pagos y POST anula uno.
 - Revierte un pago `COMPLETADO`, en una transacción y con el mismo orden de bloqueo.
-- Crea los movimientos `REVERSO_PAGO_QR_ENTRADA` y `REVERSO_PAGO_QR_SALIDA` y deja el pago en estado `ANULADO`.
+- Crea los movimientos `REVERSO_QR_ENTRADA` y `REVERSO_QR_SALIDA` (la columna `tipo` admite 20 caracteres) y deja el pago en estado `ANULADO`.
 - Si el comercio ya no tiene saldo suficiente, se rechaza.
 
 ### 3.3 HTTPS para la cámara del celular
