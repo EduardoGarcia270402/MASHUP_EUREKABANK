@@ -1,0 +1,15 @@
+# Copiar este archivo como db.properties (misma carpeta) y poner los datos reales.
+# db.properties está en .gitignore: NUNCA se sube al repositorio.
+
+# MySQL local (desarrollo diario)
+db.url=jdbc:mysql://localhost:3306/eurekabank_db?serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
+db.user=eureka_app
+db.password=CAMBIAR
+
+# AWS RDS (integración y presentación). Descomentar y comentar las de arriba.
+# db.url=jdbc:mysql://ENDPOINT.rds.amazonaws.com:3306/eurekabank_db?serverTimezone=UTC&sslMode=REQUIRED
+# db.user=eureka_app
+# db.password=CAMBIAR
+
+# Ver SQL generado por Hibernate en la consola de Payara (true/false)
+db.showSql=false

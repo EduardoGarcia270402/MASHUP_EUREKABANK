@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+<!--
+    Configuración de Hibernate ORM (reemplaza a META-INF/persistence.xml).
+
+    ¿Por qué no persistence.xml? Payara procesa por su cuenta cualquier
+    META-INF/persistence.xml al desplegar e intenta crear la unidad de persistencia
+    con su contenedor; con Hibernate dentro del WAR eso falla
+    (ClassCircularityError en CorePrefixFilter). Payara ignora este archivo,
+    así que Hibernate lo carga solo cuando JpaUtil lo pide.
+
+    La URL, el usuario y la contraseña NO van aquí: JpaUtil los lee de
+    db.properties o de variables de entorno.
+
+    Al crear una entidad nueva: agregar su <mapping class> aquí (y su tabla en database/).
+-->
+<hibernate-configuration>
+    <session-factory>
+
+        <property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
+        <property name="hibernate.dialect">org.hibernate.dialect.MySQLDialect</property>
+
+        <!-- Hibernate solo verifica que las entidades coincidan con las tablas; nunca las crea ni modifica. -->
+        <property name="hibernate.hbm2ddl.auto">validate</property>
+
+        <property name="hibernate.format_sql">true</property>
+
+        <!-- Pool simple: suficiente para el prototipo. -->
+        <property name="hibernate.connection.pool_size">10</property>
+
+        <!-- Parte 1: banca -->
+        <mapping class="com.eurekabank.model.Cliente"/>
+        <mapping class="com.eurekabank.model.Usuario"/>
+        <mapping class="com.eurekabank.model.Cuenta"/>
+        <mapping class="com.eurekabank.model.Movimiento"/>
+
+        <!-- Parte 2: pagos QR -->
+        <mapping class="com.eurekabank.model.Establecimiento"/>
+        <mapping class="com.eurekabank.model.CodigoQR"/>
+        <mapping class="com.eurekabank.model.Pago"/>
+
+        <!-- Parte 3: agencias -->
+        <mapping class="com.eurekabank.model.Agencia"/>
+
+    </session-factory>
+</hibernate-configuration>

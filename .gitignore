@@ -1,0 +1,17 @@
+# Maven / NetBeans
+target/
+nbproject/private/
+nbactions.xml
+nb-configuration.xml
+
+# Credenciales: nunca al repositorio
+src/main/resources/db.properties
+.env
+
+# IDEs y sistema
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
