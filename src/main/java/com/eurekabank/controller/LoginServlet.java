@@ -25,6 +25,8 @@ public class LoginServlet extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/dashboard");
             return;
         }
+        // El formulario lleva un token de sesión: si se guardara en caché, al enviarlo caducado daría 403.
+        response.setHeader("Cache-Control", "no-store");
         Csrf.token(request.getSession());
         request.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(request, response);
     }
@@ -33,7 +35,11 @@ public class LoginServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         if (!Csrf.esValido(request)) {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            // La página de ingreso se dejó abierta hasta que caducó la sesión: se muestra de nuevo con un token nuevo.
+            response.setHeader("Cache-Control", "no-store");
+            Csrf.token(request.getSession());
+            request.setAttribute("error", "La página de ingreso caducó. Escribe tus datos de nuevo.");
+            request.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(request, response);
             return;
         }
 

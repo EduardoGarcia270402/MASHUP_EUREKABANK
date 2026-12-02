@@ -57,7 +57,7 @@
             boton.addEventListener("click", () => seleccionarAgencia(agencia));
             lista.append(boton);
         });
-        texto(estado, visibles.length ? `${visibles.length} agencia(s) activa(s).` : "No hay agencias que coincidan con la búsqueda.");
+        texto(estado, visibles.length ? (visibles.length === 1 ? "1 agencia activa." : `${visibles.length} agencias activas.`) : (agencias.length ? "Ninguna agencia coincide con la búsqueda." : "Todavía no hay agencias activas."));
     }
 
     function seleccionarAgencia(agencia) {
@@ -121,7 +121,7 @@
             }
             rutas = data.routes;
             mostrarRutas();
-            texto(estado, `${rutas.length} alternativa(s) encontrada(s).`);
+            texto(estado, rutas.length === 1 ? "Se encontró 1 ruta." : `Se encontraron ${rutas.length} rutas.`);
         } catch (error) {
             texto(estado, error.message || "No fue posible calcular la ruta.");
         } finally {
@@ -136,7 +136,8 @@
         rutas.forEach((ruta, indice) => {
             const item = crear("button", `ruta-item${indice === rutaSeleccionada ? " seleccionada" : ""}`);
             item.type = "button";
-            const encabezado = crear("strong", "", `Ruta ${indice + 1}${indice === masRapida ? " · Más rápida" : ""}${indice === masCorta ? " · Más corta" : ""}`);
+            item.setAttribute("aria-pressed", String(indice === rutaSeleccionada));
+            const encabezado = crear("strong", "", `Ruta ${indice + 1}${indice === masRapida && indice === masCorta ? " (la más rápida y la más corta)" : indice === masRapida ? " (la más rápida)" : indice === masCorta ? " (la más corta)" : ""}`);
             const datos = crear("span", "agencia-detalle", `${(ruta.distance / 1000).toFixed(1)} km · ${Math.round(ruta.duration / 60)} min`);
             item.append(encabezado, datos);
             item.addEventListener("click", () => { rutaSeleccionada = indice; pintarRuta(); });
@@ -150,11 +151,11 @@
         rutas.forEach((ruta, indice) => {
             const seleccionada = indice === rutaSeleccionada;
             const linea = L.geoJSON(ruta.geometry, {
-                style: { color: seleccionada ? "#0c6b61" : "#77908d", weight: seleccionada ? 6 : 3, opacity: seleccionada ? 0.95 : 0.55, dashArray: seleccionada ? null : "7 7" }
+                style: { color: seleccionada ? "#0b7a68" : "#6f8481", weight: seleccionada ? 6 : 3, opacity: seleccionada ? 0.95 : 0.55, dashArray: seleccionada ? null : "7 7" }
             }).addTo(capaRuta);
             if (seleccionada) mapa.fitBounds(linea.getBounds(), { padding: [28, 28] });
         });
-        [...resultados.children].forEach((item, indice) => item.classList.toggle("seleccionada", indice === rutaSeleccionada));
+        [...resultados.children].forEach((item, indice) => { item.classList.toggle("seleccionada", indice === rutaSeleccionada); item.setAttribute("aria-pressed", String(indice === rutaSeleccionada)); });
         mostrarPasos(rutas[rutaSeleccionada]);
     }
 
